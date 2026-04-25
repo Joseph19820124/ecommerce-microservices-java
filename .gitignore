@@ -1,0 +1,15 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+*.log
+.DS_Store
+infra/cdk/node_modules/
+infra/cdk/cdk.out/
+infra/cdk/dist/
+*.swp
+.env
+.aws-sam/
