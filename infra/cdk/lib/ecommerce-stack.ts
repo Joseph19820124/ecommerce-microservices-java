@@ -80,6 +80,27 @@ export class ECommerceStack extends cdk.Stack {
       }),
     });
 
+    const gatewayBase = `http://${alb.loadBalancerDnsName}`;
+
+    const peerEnvFor = (module: string): Record<string, string> => {
+      switch (module) {
+        case 'cart-service':
+          return { ECOMMERCE_PEERS_PRODUCT_URL: `${gatewayBase}/product` };
+        case 'order-service':
+          return {
+            ECOMMERCE_PEERS_CART_URL: `${gatewayBase}/cart`,
+            ECOMMERCE_PEERS_INVENTORY_URL: `${gatewayBase}/inventory`,
+            ECOMMERCE_PEERS_PAYMENT_URL: `${gatewayBase}/payment`,
+            ECOMMERCE_PEERS_SHIPPING_URL: `${gatewayBase}/shipping`,
+            ECOMMERCE_PEERS_NOTIFICATION_URL: `${gatewayBase}/notification`,
+          };
+        case 'search-service':
+          return { ECOMMERCE_PEERS_PRODUCT_URL: `${gatewayBase}/product` };
+        default:
+          return {};
+      }
+    };
+
     for (const svc of MICROSERVICES) {
       const jarPath = join(props.repoRoot, svc.module, 'target', `${svc.module}-${JAR_VERSION}.jar`);
       const jarAsset = new s3_assets.Asset(this, `${svc.id}Jar`, {
@@ -112,6 +133,7 @@ export class ECommerceStack extends cdk.Stack {
           AWS_DEFAULT_REGION: region,
           JAR_BUCKET: jarAsset.s3BucketName,
           JAR_KEY: jarAsset.s3ObjectKey,
+          ...peerEnvFor(svc.module),
         },
         entryPoint: ['/bin/sh', '-c'],
         command: [

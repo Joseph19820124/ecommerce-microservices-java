@@ -15,7 +15,30 @@ Ten Spring Boot services in a Maven multi-module repo, plus AWS CDK (`infra/cdk`
 | `payment-service` | `/payment` | Payments |
 | `notification-service` | `/notification` | Notifications |
 | `shipping-service` | `/shipping` | Shipping / tracking |
-| `search-service` | `/search` | Search |
+| `search-service` | `/search` | Search (delegates to product-service) |
+
+## End-to-end checkout flow (automated)
+
+The module **`e2e-tests`** runs one JUnit test, `FullCheckoutFlowTest`, that drives the whole story over HTTP:
+
+1. Resolve **customer** (`user-service`) and **login** (`auth-service`).
+2. **Browse** the catalog (`GET /product/api/v1/products`) and **search** (`GET /search/api/v1/search?q=…`).
+3. **Check stock** (`GET /inventory/api/v1/stock/{sku}`).
+4. **Cart**: create cart, add a line (`cart-service` calls `product-service` for price).
+5. **Order**: create order from cart (`order-service` loads the cart, **reserves** inventory, status `CREATED`).
+6. **Payment**: `POST …/orders/{id}/pay` → `payment-service` captures funds → order `PAID`.
+7. **Fulfillment**: `POST …/orders/{id}/ship` → `shipping-service` creates a tracking id, `notification-service` records an event → order `SHIPPED`.
+8. Assert **inventory** dropped by the purchased quantity and **timeline** reflects payment/shipping steps.
+
+Run locally (needs `curl`, `java` on `PATH`, JDK 25 for the build):
+
+```bash
+./scripts/run-e2e.sh
+```
+
+The script builds all JARs, starts each service on fixed ports **8101–8110** (see script), runs `mvn -pl e2e-tests test`, then stops the processes. Override host with `E2E_HOST` if needed.
+
+On **ECS**, CDK injects `ECOMMERCE_PEERS_*` for `cart-service`, `order-service`, and `search-service` so they call peers via the same ALB URL.
 
 ## Build
 

@@ -7,6 +7,14 @@ spring:
   application:
     name: order-service
 
+ecommerce:
+  peers:
+    cart-url: ${ECOMMERCE_PEERS_CART_URL:http://127.0.0.1:8104/cart}
+    inventory-url: ${ECOMMERCE_PEERS_INVENTORY_URL:http://127.0.0.1:8106/inventory}
+    payment-url: ${ECOMMERCE_PEERS_PAYMENT_URL:http://127.0.0.1:8107/payment}
+    shipping-url: ${ECOMMERCE_PEERS_SHIPPING_URL:http://127.0.0.1:8109/shipping}
+    notification-url: ${ECOMMERCE_PEERS_NOTIFICATION_URL:http://127.0.0.1:8108/notification}
+
 management:
   endpoints:
     web:

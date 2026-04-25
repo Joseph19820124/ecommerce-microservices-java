@@ -7,6 +7,10 @@ spring:
   application:
     name: cart-service
 
+ecommerce:
+  peers:
+    product-url: ${ECOMMERCE_PEERS_PRODUCT_URL:http://127.0.0.1:8103/product}
+
 management:
   endpoints:
     web:
