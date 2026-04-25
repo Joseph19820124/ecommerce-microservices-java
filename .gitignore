@@ -10,6 +10,7 @@ target/
 infra/cdk/node_modules/
 infra/cdk/cdk.out/
 infra/cdk/dist/
+infra/cdk/cdk.context.json
 *.swp
 .env
 .aws-sam/

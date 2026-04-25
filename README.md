@@ -1,5 +1,7 @@
 # E-commerce microservices (Java 25 · Spring Boot 4 · ECS Fargate)
 
+Repository: [github.com/Joseph19820124/ecommerce-microservices-java](https://github.com/Joseph19820124/ecommerce-microservices-java)
+
 Ten Spring Boot services in a Maven multi-module repo, plus AWS CDK (`infra/cdk`) that deploys them to **ECS Fargate** behind one **Application Load Balancer** (path-based routing).
 
 | Service | Context path | Role |
